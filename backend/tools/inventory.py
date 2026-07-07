@@ -1,21 +1,37 @@
-from tools.sanity import fetch_available_watches
+from strands import tool
+from services.sanity import search_inventory
 
 
-def check_inventory(brand=None, max_price=None, movement=None):
-    watches = fetch_available_watches()
+@tool
+def check_inventory(
+    brand: str = None,
+    max_price: int = None,
+    movement: str = None,
+    gender: str = None,
+):
+    """
+    Search available vintage watches.
 
-    results = []
+    Args:
+        brand: Watch brand (e.g. Omega, Rolex, Cartier).
+        max_price: Maximum price in AUD.
+        movement: Movement type (Automatic, Manual Wind, Quartz, Tuning Fork, Pocket Watch).
+        gender: Men's, Women's or Unisex.
+    """
 
-    for watch in watches:
-        if brand and watch.get("brand", "").lower() != brand.lower():
-            continue
+    results = search_inventory(
+        brand=brand,
+        max_price=max_price,
+        movement=movement,
+        gender=gender,
+    )
 
-        if max_price and watch.get("price") and watch["price"] > max_price:
-            continue
-
-        if movement and watch.get("movement", "").lower() != movement.lower():
-            continue
-
-        results.append(watch)
-
-    return results
+    return {
+        "success": True,
+        "action": "check_inventory",
+        "count": len(results),
+        "data": results,
+    }
+if __name__ == "__main__":
+    result = check_inventory(brand="Omega", max_price=3000)
+    print(result)

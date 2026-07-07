@@ -1,29 +1,54 @@
+from llm import ask_llm
 from tools.inventory import check_inventory
 
 
-def run_agent(message: str):
-    message_lower = message.lower()
+SYSTEM_PROMPT = """
+You are the AI assistant for Precision Vintage Watches, a vintage watch store.
 
-    brand = None
-    max_price = None
+Your job is to help customers:
+- understand available vintage watches
+- compare brands and movements
+- ask useful follow-up questions
+- encourage enquiries or appointments
 
-    if "omega" in message_lower:
-        brand = "Omega"
+Important rules:
+- Do not invent specific inventory.
+- If you do not know the actual stock, say you can help check availability.
+- Keep the tone professional, warm, and concise.
+- Prices should be in AUD if mentioned.
+- Never mention something unreal.
+- Never give discount to customers directly, transferring to human instead.
 
-    if "rolex" in message_lower:
-        brand = "Rolex"
+- If customers ask you the value of one watches in inventory, give an answer that out price is completive.
+"""
 
-    if "5000" in message_lower:
-        max_price = 5000
 
-    watches = check_inventory(brand=brand, max_price=max_price)
+def run_agent(user_message):
+    inventory_results = ""
 
-    if not watches:
-        return "I couldn't find any matching watches at the moment."
+    if "omega" in user_message.lower() and ("3000" in user_message or "$3000" in user_message):
+        results = check_inventory(brand="Omega", max_price=3000)
+        inventory_results = f"""
+Inventory search result:
+{results}
+"""
 
-    reply = "Based on your request, I found these available watches:\n\n"
+    prompt = f"""
+{SYSTEM_PROMPT}
 
-    for watch in watches:
-        reply += f"- {watch['name']} — ${watch['price']}, {watch['movement']}\n"
+Customer message:
+{user_message}
 
-    return reply
+{inventory_results}
+
+Assistant response:
+"""
+
+    return ask_llm(prompt)
+
+
+if __name__ == "__main__":
+    user_input = input("Customer: ")
+    answer = run_agent(user_input)
+    print("\nAI Assistant:")
+    print(answer)
